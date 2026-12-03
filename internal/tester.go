@@ -255,7 +255,7 @@ func logCollectorLibraryMode(ctx context.Context, ticker *time.Ticker, mutex syn
 					traceCmd.Namespace = r.Namespace
 				}
 
-				if err := traceCmd.Run(kongCtx, logger); err != nil {
+				if err := traceCmd.Run(ctx, kongCtx, logger); err != nil {
 					continue
 				}
 			}

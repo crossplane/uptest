@@ -3,7 +3,7 @@
 set -euo pipefail
 
 CLUSTER_NAME="${CLUSTER_NAME:-uptest-e2e}"
-K8S_VERSION="${K8S_VERSION:-v1.28.0}"
+K8S_VERSION="${K8S_VERSION:-v1.37.0}"
 
 echo "Setting up kind cluster for uptest e2e tests..."
 
