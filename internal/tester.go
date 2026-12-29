@@ -320,7 +320,6 @@ func (t *Tester) prepareConfig() (*config.TestCase, []config.Resource, error) { 
 			Kind:       kind,
 		}
 
-		var err error
 		annotations := obj.GetAnnotations()
 		if v, ok := annotations[config.AnnotationKeyTimeout]; ok {
 			d, err := strconv.Atoi(v)
@@ -337,32 +336,23 @@ func (t *Tester) prepareConfig() (*config.TestCase, []config.Resource, error) { 
 			example.Conditions = strings.Split(v, ",")
 		}
 
-		if v, ok := annotations[config.AnnotationKeyPreAssertHook]; ok {
-			example.PreAssertScriptPath, err = filepath.Abs(filepath.Join(filepath.Dir(m.FilePath), filepath.Clean(v)))
-			if err != nil {
-				return nil, nil, errors.Wrap(err, "cannot find absolute path for pre assert hook")
-			}
+		hooks := []struct {
+			annotationKey string
+			defaultPath   string
+			setPath       func(string)
+			description   string
+		}{
+			{config.AnnotationKeyPreAssertHook, t.options.PreAssertHookPath, func(p string) { example.PreAssertScriptPath = p }, "pre assert hook"},
+			{config.AnnotationKeyPostAssertHook, t.options.PostAssertHookPath, func(p string) { example.PostAssertScriptPath = p }, "post assert hook"},
+			{config.AnnotationKeyPreDeleteHook, t.options.PreDeleteHookPath, func(p string) { example.PreDeleteScriptPath = p }, "pre delete hook"},
+			{config.AnnotationKeyPostDeleteHook, t.options.PostDeleteHookPath, func(p string) { example.PostDeleteScriptPath = p }, "post delete hook"},
 		}
-
-		if v, ok := annotations[config.AnnotationKeyPostAssertHook]; ok {
-			example.PostAssertScriptPath, err = filepath.Abs(filepath.Join(filepath.Dir(m.FilePath), filepath.Clean(v)))
+		for _, h := range hooks {
+			p, err := hookScriptPath(m.FilePath, annotations[h.annotationKey], h.defaultPath)
 			if err != nil {
-				return nil, nil, errors.Wrap(err, "cannot find absolute path for post assert hook")
+				return nil, nil, errors.Wrap(err, "cannot find absolute path for "+h.description)
 			}
-		}
-
-		if v, ok := annotations[config.AnnotationKeyPreDeleteHook]; ok {
-			example.PreDeleteScriptPath, err = filepath.Abs(filepath.Join(filepath.Dir(m.FilePath), filepath.Clean(v)))
-			if err != nil {
-				return nil, nil, errors.Wrap(err, "cannot find absolute path for pre delete hook")
-			}
-		}
-
-		if v, ok := annotations[config.AnnotationKeyPostDeleteHook]; ok {
-			example.PostDeleteScriptPath, err = filepath.Abs(filepath.Join(filepath.Dir(m.FilePath), filepath.Clean(v)))
-			if err != nil {
-				return nil, nil, errors.Wrap(err, "cannot find absolute path for post delete hook")
-			}
+			h.setPath(p)
 		}
 
 		updateParameter, ok := annotations[config.AnnotationKeyUpdateParameter]
@@ -457,6 +447,20 @@ func writeTestFile(manifests []config.Manifest, directory string) error {
 		}
 	}
 	return writer.Flush()
+}
+
+// hookScriptPath resolves a hook script path. A resource's hook annotation is
+// resolved relative to the manifest file that declares it; otherwise the
+// default path supplied via the test options is used. Returns an empty string
+// when neither is set.
+func hookScriptPath(manifestFilePath, annotationValue, defaultPath string) (string, error) {
+	if annotationValue != "" {
+		return filepath.Abs(filepath.Join(filepath.Dir(manifestFilePath), filepath.Clean(annotationValue)))
+	}
+	if defaultPath == "" {
+		return "", nil
+	}
+	return filepath.Abs(filepath.Clean(defaultPath))
 }
 
 func convertToJSONPath(data map[string]interface{}, currentPath string) (string, string) {

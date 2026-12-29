@@ -33,6 +33,15 @@ var (
 	setupScript    = e2e.Flag("setup-script", "Script that will be executed before running tests.").Default("").String()
 	teardownScript = e2e.Flag("teardown-script", "Script that will be executed after running tests.").Default("").String()
 
+	preAssertHook  = e2e.Flag("pre-assert-hook", "Path to a script executed before asserting every test resource.\n"+
+		"Can be overridden per resource using the \"uptest.upbound.io/pre-assert-hook\" annotation.").Default("").String()
+	postAssertHook = e2e.Flag("post-assert-hook", "Path to a script executed after asserting every test resource.\n"+
+		"Can be overridden per resource using the \"uptest.upbound.io/post-assert-hook\" annotation.").Default("").String()
+	preDeleteHook  = e2e.Flag("pre-delete-hook", "Path to a script executed before deleting every test resource.\n"+
+		"Can be overridden per resource using the \"uptest.upbound.io/pre-delete-hook\" annotation.").Default("").String()
+	postDeleteHook = e2e.Flag("post-delete-hook", "Path to a script executed after deleting every test resource.\n"+
+		"Can be overridden per resource using the \"uptest.upbound.io/post-delete-hook\" annotation.").Default("").String()
+
 	defaultTimeout = e2e.Flag("default-timeout", "Default timeout in seconds for the test.\n"+
 		"Timeout could be overridden per resource using \"uptest.upbound.io/timeout\" annotation.").Default("1200s").Duration()
 	defaultConditions = e2e.Flag("default-conditions", "Comma separated list of default conditions to wait for a successful test.\n"+
@@ -91,12 +100,27 @@ func e2eTests() {
 		}
 	}
 
+	hookPath := func(script string) string {
+		if script == "" {
+			return ""
+		}
+		p, err := filepath.Abs(script)
+		if err != nil {
+			kingpin.FatalIfError(err, "cannot get absolute path of hook script")
+		}
+		return p
+	}
+
 	builder := pkg.NewAutomatedTestBuilder()
 	automatedTest := builder.
 		SetManifestPaths(examplePaths).
 		SetDataSourcePath(*dataSourcePath).
 		SetSetupScriptPath(setupPath).
 		SetTeardownScriptPath(teardownPath).
+		SetPreAssertHookPath(hookPath(*preAssertHook)).
+		SetPostAssertHookPath(hookPath(*postAssertHook)).
+		SetPreDeleteHookPath(hookPath(*preDeleteHook)).
+		SetPostDeleteHookPath(hookPath(*postDeleteHook)).
 		SetDefaultConditions(strings.Split(*defaultConditions, ",")).
 		SetDefaultTimeout(*defaultTimeout).
 		SetDirectory(*testDir).

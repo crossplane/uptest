@@ -51,6 +51,13 @@ type AutomatedTest struct {
 	SetupScriptPath    string
 	TeardownScriptPath string
 
+	// Default hook script paths applied to every test resource. A resource's
+	// own hook annotation takes precedence over these defaults.
+	PreAssertHookPath  string
+	PostAssertHookPath string
+	PreDeleteHookPath  string
+	PostDeleteHookPath string
+
 	DefaultTimeout    time.Duration
 	DefaultConditions []string
 
