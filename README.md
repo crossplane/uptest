@@ -131,13 +131,18 @@ There are 6 types of hooks that can be used to customize the test flow:
    `--teardown-script` flag as a relative path to where uptest is executed.
 3. `pre-assert-hook`: This hook will be executed before running the assertions and after applying a specific manifest.
     This can be configured via `uptest.upbound.io/pre-assert-hook` annotation on the manifest as a relative path to the
-    manifest file.
+    manifest file, or for all resources via the `--pre-assert-hook` flag as a path relative to where uptest is executed.
 4. `post-assert-hook`: This hook will be executed after running the assertions. This can be configured via
-    `uptest.upbound.io/post-assert-hook` annotation on the manifest as a relative path to the manifest file.
+    `uptest.upbound.io/post-assert-hook` annotation on the manifest as a relative path to the manifest file, or for
+    all resources via the `--post-assert-hook` flag.
 5. `pre-delete-hook`: This hook will be executed just before deleting the resource. This can be configured via
-    `uptest.upbound.io/pre-delete-hook` annotation on the manifest as a relative path to the manifest file.
+    `uptest.upbound.io/pre-delete-hook` annotation on the manifest as a relative path to the manifest file, or for
+    all resources via the `--pre-delete-hook` flag.
 6. `post-delete-hook`: This hook will be executed right after the resource is deleted. This can be configured via
-   `uptest.upbound.io/post-delete-hook` annotation on the manifest as a relative path to the manifest file.
+   `uptest.upbound.io/post-delete-hook` annotation on the manifest as a relative path to the manifest file, or for
+   all resources via the `--post-delete-hook` flag.
+
+When both a flag and an annotation are set, the annotation takes precedence for that resource.
 
 > All hooks need to be executables, please make sure to set the executable bit on your scripts, e.g. with `chmod +x`.
 
