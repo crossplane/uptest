@@ -51,6 +51,30 @@ func (b *Builder) SetTeardownScriptPath(teardownScriptPath string) *Builder {
 	return b
 }
 
+// SetPreAssertHookPath sets the default pre-assert hook script path applied to every test resource and returns the Builder.
+func (b *Builder) SetPreAssertHookPath(preAssertHookPath string) *Builder {
+	b.test.PreAssertHookPath = preAssertHookPath
+	return b
+}
+
+// SetPostAssertHookPath sets the default post-assert hook script path applied to every test resource and returns the Builder.
+func (b *Builder) SetPostAssertHookPath(postAssertHookPath string) *Builder {
+	b.test.PostAssertHookPath = postAssertHookPath
+	return b
+}
+
+// SetPreDeleteHookPath sets the default pre-delete hook script path applied to every test resource and returns the Builder.
+func (b *Builder) SetPreDeleteHookPath(preDeleteHookPath string) *Builder {
+	b.test.PreDeleteHookPath = preDeleteHookPath
+	return b
+}
+
+// SetPostDeleteHookPath sets the default post-delete hook script path applied to every test resource and returns the Builder.
+func (b *Builder) SetPostDeleteHookPath(postDeleteHookPath string) *Builder {
+	b.test.PostDeleteHookPath = postDeleteHookPath
+	return b
+}
+
 // SetDefaultTimeout sets the default timeout duration for the AutomatedTest and returns the Builder.
 func (b *Builder) SetDefaultTimeout(defaultTimeout time.Duration) *Builder {
 	b.test.DefaultTimeout = defaultTimeout
